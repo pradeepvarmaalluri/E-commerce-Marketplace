@@ -1,0 +1,13 @@
+package com.ecommerce.orderservice.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+
+@Data
+public class ReturnCreateRequest {
+    @NotNull
+    private Long orderItemId;
+    @NotBlank
+    private String reason;
+}

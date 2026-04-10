@@ -1,0 +1,210 @@
+{
+  "info": {
+    "name": "Messaging Service via API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end tests for messaging-service through API Gateway"
+  },
+  "item": [
+    {
+      "name": "Auth Header",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.request.headers.upsert({ key: 'Authorization', value: pm.environment.get('jwt') });",
+              "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });"
+            ],
+            "type": "text/javascript"
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200/201', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+              "const json = pm.response.json ? pm.response.json() : {};",
+              "pm.test('Has success flag', function () { pm.expect(json).to.have.property('success'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send - Generic",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "messages"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipientId\": {{sellerId}},\n  \"messageContent\": \"Hello from generic send\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Buyer → Seller",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/buyer/{{sellerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","buyer","{{sellerId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"messageContent\": \"Hi seller, I have a question\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Seller → Buyer",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/seller/{{buyerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","seller","{{buyerId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"messageContent\": \"Hello buyer, thanks for your order\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Buyer → Seller (Order)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/buyer/{{sellerId}}/orders/{{orderId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","buyer","{{sellerId}}","orders","{{orderId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"messageContent\": \"Regarding order {{orderId}}...\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Seller → Buyer (Order)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/seller/{{buyerId}}/orders/{{orderId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","seller","{{buyerId}}","orders","{{orderId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"messageContent\": \"About order {{orderId}}...\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Conversation (paginated)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/conversation/{{sellerId}}?page=0&size=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","conversation","{{sellerId}}"],
+          "query": [
+            {"key":"page","value":"0"},
+            {"key":"size","value":"20"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buyer-Seller Conversation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/buyer/{{buyerId}}/seller/{{sellerId}}?page=0&size=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","buyer","{{buyerId}}","seller","{{sellerId}}"],
+          "query": [
+            {"key":"page","value":"0"},
+            {"key":"size","value":"20"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Buyer-Seller Conversation (Order)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/buyer/{{buyerId}}/seller/{{sellerId}}/orders/{{orderId}}?page=0&size=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","buyer","{{buyerId}}","seller","{{sellerId}}","orders","{{orderId}}"],
+          "query": [
+            {"key":"page","value":"0"},
+            {"key":"size","value":"20"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Unread",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/unread",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","unread"]
+        }
+      }
+    },
+    {
+      "name": "Partners",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/partners?page=0&size=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","partners"],
+          "query": [
+            {"key":"page","value":"0"},
+            {"key":"size","value":"20"}
+          ]
+        }
+      }
+    },
+    {
+      "name": "Partners - Mark Read",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/messages/partners/{{sellerId}}/read",
+          "host": ["{{baseUrl}}"],
+          "path": ["api","v1","messages","partners","{{sellerId}}","read"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:8080"},
+    {"key":"jwt","value":"Bearer <token>"},
+    {"key":"buyerId","value":"1"},
+    {"key":"sellerId","value":"2"},
+    {"key":"orderId","value":"1001"}
+  ]
+}

@@ -1,0 +1,56 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: payment-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/ecommerce_db
+    username: root
+    password: ashok
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  mail:
+    enabled: true
+    host: smtp.gmail.com
+    port: 587
+    username: ashok36333@gmail.com
+    password: uyjnrghtlumjadro
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.gmail.com
+        debug: true
+  # Single shared DB, remove external datasource
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+jwt:
+  secret: YWHx2ms0eGJhYlN6TkJqbENBblUyTktWbEZka3NaNElvNkliZlJ3czZ1skhqbdjqw
+
+# Razorpay configuration
+razorpay:
+  key_id: rzp_test_R6s6aVW39Oqimg
+  key_secret: DB2j6m9jJ31hc5I0Lt4eNmof
+
+# Invoice configuration
+invoice:
+  company:
+    name: "Your E-Commerce Company"
+    address: "123 Business Street, City, State 12345"
+    phone: "+1-234-567-8900"
+    email: "info@yourcompany.com"
